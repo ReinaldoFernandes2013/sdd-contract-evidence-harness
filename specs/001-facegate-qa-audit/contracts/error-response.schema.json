@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "error-response.schema.json",
+  "title": "Expected structured 4xx error body (FR-006)",
+  "description": "Minimum contract accepted by the audit: a stable error code + a message. Compatible with RFC 9457 (problem+json) or a proprietary envelope. The alternative used by the system is recorded in the evidence.",
+  "oneOf": [
+    {
+      "title": "problem+json",
+      "type": "object",
+      "required": ["status", "title"],
+      "properties": {
+        "type": { "type": "string" },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "type": "integer", "minimum": 400, "maximum": 499 },
+        "detail": { "type": "string" },
+        "traceId": { "type": "string" },
+        "errors": { "type": "object" }
+      },
+      "anyOf": [{ "required": ["type"] }, { "required": ["errors"] }]
+    },
+    {
+      "title": "envelope proprietário",
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "traceId": { "type": "string" },
+        "details": {}
+      }
+    }
+  ],
+  "x-audit-rules": {
+    "status": "400 <= status < 500 for client input errors",
+    "content_type": ["application/json", "application/problem+json"],
+    "forbidden_body_patterns": [
+      "<html", "Traceback", "Exception", "   at ", "C:\\\\", "/app/", "/src/",
+      "SELECT ", "INSERT ", "score"
+    ],
+    "enumeration": "existing vs. non-existent user responses must be identical except for traceId"
+  }
+}

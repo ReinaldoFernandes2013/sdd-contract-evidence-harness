@@ -1,0 +1,41 @@
+# Evidência gerada (Princípio I) — nunca versionada
+evidence/**
+!evidence/.gitkeep
+
+# Configuração real de ambiente (pode conter dados de infra); só os modelos são versionados
+config/*.yaml
+!config/*.example.yaml
+!config/brand-markers.yaml
+
+# Mídias biométricas: ficam no armazenamento restrito, nunca no git
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.webm
+*.mov
+*.har
+*.onnx
+
+# Segredos
+.env
+.env.*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
