@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facegate-qa-audit"
+version = "0.1.0"
+description = "Auditoria de QA do Face Gate e da transição NICBrain -> NIC One (Spec-Anchored)"
+requires-python = ">=3.12"
+dependencies = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "httpx[http2]>=0.27",
+  "requests>=2.31",
+  "playwright>=1.44",
+  "pytest-playwright>=0.5",
+  "PyYAML>=6",
+  "jsonschema>=4.21",
+  "pydantic>=2.6",
+  "typer>=0.12",
+  "websocket-client>=1.8",
+]
+
+[project.optional-dependencies]
+# After installing: `playwright install chromium`
+dev = ["ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+include = ["audit*"]
+
+[tool.setuptools.package-data]
+"audit.core" = ["schemas/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "api: bateria de API, concorrência e segurança",
+  "ui: bateria de UI, sessão e isolamento de marcas",
+  "biometric: bateria biométrica / anti-spoofing",
+  "destructive: causa bloqueio ou rajada; exige --allow-destructive e nunca roda em produção",
+  "manual: exige auditor presente (rodar com -m manual -s)",
+  "audit_case: metadados do caso de auditoria (adicionado por @audit_case)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # typer.Option() in defaults is the library's idiom

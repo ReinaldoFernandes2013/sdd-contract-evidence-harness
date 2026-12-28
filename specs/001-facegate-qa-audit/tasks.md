@@ -179,7 +179,8 @@ rejeição, gera severidade **Crítica** e bloqueia a release. Hash de modelo di
   aceite real (EC-01); usuário parecido/gêmeo tentando o cadastro de outro (EC-03); e óculos de
   grau transparentes no controle positivo (EC-12, esperado `accept`). Depende de T027
 
-**Checkpoint**: Gate Biométrico e Gate de Modelo executáveis de ponta a ponta.
+**Checkpoint**: Gate Biométrico e Gate de Modelo implementados. Execução bloqueada em 2026-12-28 por
+T068, T069, T070 e T071.
 
 ---
 
@@ -233,7 +234,8 @@ na rajada é **Alta** e bloqueia o Gate de Acesso.
   usuário A aplicado ao usuário B, no mesmo tenant e em outro tenant/marca. Exige a rejeição e
   `assert_no_side_effect` no cadastro de B. Depende de T034
 
-**Checkpoint**: O Gate de Acesso (limite + recibo) está executável.
+**Checkpoint**: O Gate de Acesso (limite + recibo) está implementado. Execução bloqueada em 2026-12-28 por
+T069 e T070 (recibo) e T069 e T072 (limite).
 
 ---
 
@@ -313,7 +315,8 @@ regressão de fluxo legado é **Alta** e bloqueia o Gate de Isolamento.
   HAR). O caso espelhado é feito para a NIC One. Depende de T043
 - [ ] T048 [US4] Criar o caso US4-06 em `tests/ui/test_shared_login.py` (research R6): após o
   login via UI, os cookies e o token são reutilizados em 100 requisições httpx sem afinidade,
-  com um `token_refresh` no meio. A asserção é 0 respostas 401 ou redirecionamentos para o login
+  com um `token_refresh` no meio (endpoint da sessão do portal a definir na config; não existe no
+  Fluxo B). A asserção é 0 respostas 401 ou redirecionamentos para o login
   (SC-008) e nenhuma troca de marca. Inclui a borda EC-09 (sessão aberta antes do deploy):
   roteiro `manual` com o token salvo antes do deploy. Depende de T047 e T015
 - [ ] T049 [US4] Criar o caso US4-07 em `tests/ui/test_legacy_baseline.py`: executa os fluxos
@@ -369,7 +372,8 @@ de detalhes internos (FR-006; bateria `api`).
 **Release block**: 5xx, HTML ou stack trace é **Alta** e bloqueia o Gate de Erros.
 
 - [ ] T054 [US6] Criar o caso US6-01 em `tests/api/test_structured_errors.py`: payload
-  malformado em `face_validate`, `photo_save`, `login` e `token_refresh`. A matriz inclui:
+  malformado em `face_validate`, `photo_save`, `login` e `token_refresh`. `photo_save` e
+  `token_refresh` ficam `not_executed` enquanto não houver endpoint configurado (T070). A matriz inclui:
   - JSON quebrado;
   - tipos trocados;
   - campos obrigatórios ausentes;
@@ -441,6 +445,45 @@ de detalhes internos (FR-006; bateria `api`).
 
 ---
 
+## Phase 10: Realinhamento com os fatos de 2026-12-28
+
+**Purpose**: Tornar o Fluxo A auditável e remover os bloqueios do Fluxo B (research R10). `[X]` nas fases
+anteriores significa caso implementado, não executado nem aprovado.
+
+### Trabalho local
+
+- [X] T064 Declarar `websocket-client` em `pyproject.toml`, usado por
+  `tests/api/test_stream_ticket_smoke.py`; sem ele a coleta falha em instalação limpa
+- [X] T065 Estender o mascaramento em `audit/core/evidence.py` ao ticket de captura, em corpo, header e
+  query da URL (data-model.md `StreamTicket.value_sha256`), com teste em `tests/unit/test_evidence.py`
+- [X] T066 [US4] Converter `tests/api/test_stream_ticket_smoke.py` em caso `@audit_case` US4-08 (FR-005a,
+  `severity_on_fail=high`), com evidência da emissão e do handshake via `audit/core/stream.py`,
+  registrando data-model.md `StreamTicket.expires_in` e `StreamTicket.stream_url`. URLs do portal no bloco
+  `portal` da config (schema + exemplo); o JWT vem só da variável `JWT`. Não usa ID `US1-*`: o
+  `evidence.schema.json` exige mídia e modelo nesses casos, e o handshake não prova liveness. Depende de
+  T064 e T065
+- [X] T067 [US4] Criar o caso EC-13 (FR-005a) em `tests/api/test_stream_ticket_smoke.py`: ticket reutilizado
+  e ticket usado após `StreamTicket.expires_in` são recusados na abertura do canal. Depende de T066
+- [ ] T068 [US1] Adaptar as mídias `physical` de `audit/biometric/` à captura do portal (Fluxo A), hoje
+  dependente do login do Fluxo B e de `photo_get`. Definir como provar `no_photo_saved` pelo portal; sem
+  essa prova, o caso fica `not_executed`. Depende de T066
+
+### Entradas externas (não executáveis pelo agente)
+
+- [ ] T069 [US2] Obter credenciais de API válidas A e B para NICBrain e NIC One e definir as variáveis
+  de ambiente; conferir também o IP liberado de cada chave. Nunca gravar os valores em arquivo
+- [ ] T070 [US2] Obter do time da API o contrato de recibo, gravação e consulta de foto e a identificação
+  de usuário para o IDOR (US2-07). Se a proteção não existir, registrar achado contra FR-003a; não
+  relaxar o requisito
+- [ ] T071 [US1] Obter nome, versão e SHA-256 oficiais dos modelos ONNX, preencher `model_registry` e
+  rodar `model-check` (FR-008)
+- [ ] T072 [US2] Confirmar que o ambiente é homologação, os valores reais de N, janela e bloqueio e a
+  autorização para `--allow-destructive`
+
+**Checkpoint**: Fluxo A implementado (US4-08 e EC-13), com execução real pendente do `JWT`; T069 a T072 liberam os Gates de Acesso, Biométrico e de Modelo.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -451,6 +494,9 @@ de detalhes internos (FR-006; bateria `api`).
 - **US1–US6 (Phases 3–8)**: dependem só da Phase 2 e são independentes entre si.
 - **Polish (Phase 9)**: o T058/T059 pode começar após qualquer story. A decisão de release
   (`gates.md`) só é válida com as 6 stories executadas.
+
+- **Realinhamento (Phase 10)**: T064 a T067 são locais e não dependem das entradas externas. T063 (execução
+  completa) depende de T068 a T072.
 
 ### User Story Dependencies
 

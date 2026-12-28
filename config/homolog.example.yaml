@@ -1,0 +1,118 @@
+# Configuração de ambiente da auditoria — MODELO, sem segredos.
+# Copie para config/homolog.yaml (ignorado pelo git) e preencha os itens TODO.
+# Schema: specs/001-facegate-qa-audit/contracts/environment-config.schema.json
+#
+# Segredos: as contas referenciam NOMES de variáveis de ambiente (username_env/password_env).
+# Defina-as na sessão do auditor ou nas variáveis protegidas do GitLab CI, nunca aqui.
+
+name: homolog
+is_production: false          # true bloqueia qualquer teste destrutivo (rajadas, bloqueios)
+# build: "TODO"               # opcional; ordem de resolução: AUDIT_BUILD > build > endpoint version
+default_brand: nicbrain
+client_public_ip_env: AUDIT_CLIENT_PUBLIC_IP   # IP de saída real do auditor (research R3)
+
+base_urls:
+  api: https://api.homolog.example.invalid            # TODO: URL da API atrás da Cloudflare
+  nicone_web: https://nicone.homolog.example.invalid  # TODO
+  nicbrain_web: https://nicbrain.homolog.example.invalid  # TODO
+  # origin_direct: https://TODO-ip-ou-host-de-origem    # research R3; deixe comentado se desconhecido
+
+# Fluxo A (research R10): sessão do portal -> ticket -> captura ao vivo por WebSocket.
+portal:
+  brand: nicbrain
+  origin: https://portal.homolog.example.invalid  # TODO
+  ticket_url: https://portal-api.homolog.example.invalid/face-gate/ticket  # TODO
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+  jwt_env: JWT                        # NOME da variável com o JWT da sessão; nunca o JWT
+
+replicas:
+  # replica_header: X-Instance-Id     # TODO confirmar com infra (research R2)
+  direct_hosts: []                    # hosts/portas de cada réplica, se acessíveis
+  # affinity_cookie: ARRAffinity      # removido após cada resposta para espalhar entre réplicas
+
+# Endpoints: method + path obrigatórios; o restante descreve o formato da API (TODO: doc da API).
+endpoints:
+  login:
+    method: POST
+    path: /auth/login                 # TODO
+    body: json
+    username_field: username
+    password_field: password
+    token_path: access_token
+    user_id_path: user.id
+  token_refresh:
+    method: POST
+    path: /auth/refresh               # TODO
+  face_validate:
+    method: POST
+    path: /facegate/validate          # TODO
+    body: multipart
+    media_field: file
+    user_field: userId
+    receipt_path: receipt             # caminho do recibo na resposta de validação aprovada
+    reason_path: code                 # motivo da rejeição
+    # access_path: accessGranted      # se a API expõe liberação de acesso
+  photo_save:
+    method: POST
+    path: /users/{user_id}/photo      # TODO
+    body: multipart
+    media_field: file
+    receipt_field: receipt
+    receipt_in: form                  # form | json | header | query
+    # receipt_header: X-FaceGate-Receipt
+  photo_get:
+    method: GET
+    path: /users/{user_id}/photo      # TODO; necessário para provar "no_photo_saved"
+  model_info:
+    method: GET
+    path: /facegate/models            # TODO; se não existir, use model-check --manual
+  version:
+    method: GET
+    path: /version                    # TODO
+
+limits:
+  attempts_n: 5                       # TODO: ler da config real do ambiente
+  window_seconds: 300                 # TODO
+  lockout_seconds: 300                # TODO
+  receipt_ttl_seconds: 120            # TODO
+  max_media_bytes: 5242880            # TODO
+  attempt_endpoint: face_validate
+  key: user                           # user | ip | user+ip
+  rate_limited_status: [429]
+  # rate_limited_code: TOO_MANY_ATTEMPTS
+  # attempt_media: C:/caminho/restrito/neutra.jpg   # se ausente, gera PNG neutro
+
+receipt_source:
+  # media_id: pc-file-001             # item positive_control com delivery=file no manifesto
+  pool_env: AUDIT_VALID_RECEIPTS      # recibos gerados manualmente, separados por vírgula (uso único)
+
+brands:
+  nicbrain:
+    tenant: TODO-tenant-nicbrain
+    accounts:
+      - label: a
+        username_env: AUDIT_NICBRAIN_A_USER
+        password_env: AUDIT_NICBRAIN_A_PASS
+        # user_id: "TODO"
+      - label: b
+        username_env: AUDIT_NICBRAIN_B_USER
+        password_env: AUDIT_NICBRAIN_B_PASS
+    exclusive_routes: []              # TODO (US4)
+  nicone:
+    tenant: TODO-tenant-nicone
+    accounts:
+      - label: a
+        username_env: AUDIT_NICONE_A_USER
+        password_env: AUDIT_NICONE_A_PASS
+      - label: b
+        username_env: AUDIT_NICONE_B_USER
+        password_env: AUDIT_NICONE_B_PASS
+    exclusive_routes: []              # TODO (US4)
+
+# Registro oficial de modelos ONNX (Princípio III). Sem entradas, o model-check reprova.
+model_registry: []
+#  - name: TODO-liveness
+#    version: "TODO"
+#    sha256: "<64 hex>"
+
+evidence_root: evidence

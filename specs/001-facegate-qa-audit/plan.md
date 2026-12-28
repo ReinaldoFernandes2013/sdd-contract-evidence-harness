@@ -26,7 +26,8 @@ resumo `summary.md`, pronto para anexar em issues do GitLab.
 
 **Primary Dependencies**: pytest, pytest-asyncio, httpx (HTTP/1.1 e HTTP/2), requests (para
 chamadas pontuais simples), Playwright para Python + pytest-playwright, PyYAML, jsonschema,
-pydantic v2 (modelos de evidência/config), typer (CLI da bateria biométrica)
+pydantic v2 (modelos de evidência/config), typer (CLI da bateria biométrica), websocket-client
+(handshake do Fluxo A)
 
 **Storage**: Arquivos locais. A evidência fica em `evidence/` (fora do git, exceto o
 `.gitkeep`). O manifesto da suíte de mídias fica em `media/manifest.yaml`, versionado. As mídias
@@ -51,8 +52,10 @@ descrito em research.md.
 - Os testes `destructive` só rodam com a flag `--allow-destructive` e nunca contra produção.
 - Os identificadores de endpoint, as contas de teste e os valores de N/janela/validade do recibo
   vêm do arquivo de configuração do ambiente, não do código.
+- Os dois fluxos de autenticação (research R10) não compartilham credenciais: Fluxo A usa a sessão do
+  portal (variável `JWT`); Fluxo B usa `client_id`/`client_secret` por conta.
 
-**Scale/Scope**: ~70 casos de auditoria (6 user stories, 12 edge cases), 2 marcas, ≥2 réplicas,
+**Scale/Scope**: ~70 casos de auditoria (6 user stories, 13 edge cases), 2 marcas, ≥2 réplicas,
 suíte biométrica com ≥5 categorias de PAD + 6 de qualidade, e um controle positivo com 10
 participantes × 3 capturas.
 
@@ -71,6 +74,14 @@ participantes × 3 capturas.
 
 Nenhuma violação. A verificação foi refeita após a Fase 1 e o resultado se mantém: os contratos
 e o modelo de dados cobrem todos os campos de evidência exigidos pela constituição.
+
+**Revisão de 2026-12-28**: o ✅ acima vale para o desenho, não para a execução. Seguem sem comprovação:
+
+- Princípio I: US4-08 e EC-13 (Fluxo A) geram evidência, mas ainda não rodaram no ambiente real.
+- Princípio II: a API só documenta prova de vida no canal de captura ao vivo; `run-media` por arquivo não
+  a comprova (T068).
+- Princípio III: `model_registry` vazio; o Gate de Modelo não pode ser aprovado (T071).
+- Princípio V: login do Fluxo B com 401, e o contrato 0.4.0 não tem recibo nem gravação de foto (T069, T070).
 
 ## Project Structure
 
@@ -98,6 +109,7 @@ audit/
 │   ├── config.py            # carrega e valida config/<env>.yaml
 │   ├── evidence.py          # gravador de evidência + mascaramento
 │   ├── http.py              # cliente httpx instrumentado (captura req/resp, réplica)
+│   ├── stream.py            # Fluxo A: ticket do portal + canal WebSocket
 │   ├── assertions.py        # assert_structured_4xx, assert_no_side_effect
 │   └── hashing.py           # SHA-256 de mídias e modelos
 ├── biometric/
@@ -109,6 +121,7 @@ tests/
 ├── api/
 │   ├── test_attempt_limit.py      # FR-003 (sequencial, rajada 3×N, janela)
 │   ├── test_receipt.py            # FR-003a (ausente, forjado, expirado, reuso, IDOR)
+│   ├── test_stream_ticket_smoke.py # US4-08, EC-13 (Fluxo A: ticket + WebSocket)
 │   ├── test_real_ip.py            # FR-004 (XFF, CF-Connecting-IP, origem direta)
 │   └── test_structured_errors.py  # FR-006 (payload, mídia corrompida, enumeração)
 ├── ui/

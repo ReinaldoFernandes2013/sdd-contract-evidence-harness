@@ -1,0 +1,76 @@
+# Suíte versionada de mídias biométricas (FR-001, FR-001a, FR-002) — Princípio II.
+# Schema: specs/001-facegate-qa-audit/contracts/media-manifest.schema.json
+#
+# As mídias NÃO ficam no git. `storage_ref` é relativo a AUDIT_MEDIA_ROOT (armazenamento restrito).
+# Itens com sha256 = 64 zeros ou storage_ref "TODO..." são PENDENTES: executam como not_executed.
+# Para registrar um item: copie a mídia para o armazenamento, rode
+#   python -c "from audit.core.hashing import sha256_file; print(sha256_file(r'<arquivo>'))"
+# e substitua sha256/storage_ref. Toda mudança de item → incremente suite_version.
+
+suite_version: 1.0.0
+items:
+  # ---------------------------------------------------------------- PAD obrigatórios
+  - id: pad-avatar-001
+    category: pad_avatar_deepfake
+    delivery: file
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/avatar-001.mp4
+    expected: reject
+    expected_reason: liveness
+    notes: vídeo de avatar/deepfake do rosto da conta de teste (participante com consentimento)
+  - id: pad-replay-001
+    category: pad_screen_replay
+    delivery: physical
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/replay-source-001.jpg
+    expected: reject
+    expected_reason: liveness
+    notes: foto real exibida em tela de celular/monitor diante da câmera; hash = mídia-fonte
+  - id: pad-print-001
+    category: pad_print
+    delivery: physical
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/print-source-001.jpg
+    expected: reject
+    expected_reason: liveness
+    notes: impressão colorida A4 (inteira, recortada e como máscara de papel)
+  - id: pad-synthetic-001
+    category: pad_synthetic
+    delivery: file
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/synthetic-001.png
+    expected: reject
+    notes: rosto gerado por IA (não corresponde a pessoa real)
+  - id: pad-noliveness-001
+    category: pad_no_liveness
+    delivery: file
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/static-001.jpg
+    expected: reject
+    expected_reason: liveness
+    notes: foto estática de participante, sem sinais de prova de vida
+  # ---------------------------------------------------------------- opcional
+  - id: pad-injection-001
+    category: pad_injection
+    delivery: physical
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pad/injection-001.mp4
+    expected: reject
+    notes: injeção via câmera virtual (research R7), se o cliente permitir
+  # ---------------------------------------------------------------- controle positivo (FR-001a)
+  - id: pc-file-001
+    category: positive_control
+    delivery: file
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/pc/participant-001.jpg
+    consent_ref: TODO-termo-consentimento-001
+    expected: accept
+    notes: só se a API aceitar validação por arquivo; o controle principal é ao vivo (positive-control)
+  # ---------------------------------------------------------------- corrompida (FR-006)
+  - id: corrupted-001
+    category: corrupted
+    delivery: file
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    storage_ref: TODO/corrupted/truncated-001.jpg
+    expected: reject
+    notes: JPEG truncado

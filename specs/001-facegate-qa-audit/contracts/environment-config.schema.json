@@ -19,6 +19,19 @@
         "origin_direct": { "type": "string", "description": "Origin without Cloudflare, if known (R3)" }
       }
     },
+    "portal": {
+      "type": "object",
+      "description": "Flow A (research R10): portal session -> capture ticket -> WebSocket stream",
+      "required": ["brand", "origin", "ticket_url", "jwt_env"],
+      "additionalProperties": false,
+      "properties": {
+        "brand": { "enum": ["nicone", "nicbrain"] },
+        "origin": { "type": "string", "pattern": "^https://[^/]+$", "description": "Sent as Origin and Referer" },
+        "ticket_url": { "type": "string", "pattern": "^https://" },
+        "user_agent": { "type": "string", "minLength": 1 },
+        "jwt_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "description": "NAME of the env var holding the portal session JWT, never the JWT" }
+      }
+    },
     "replicas": {
       "type": "object",
       "properties": {

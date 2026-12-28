@@ -17,12 +17,31 @@ aceita)."
 > (FR) e a um princípio da constituição v1.0.0. Todo veredito, aprovado ou reprovado, exige o
 > registro de evidência definido na seção *Evidência*.
 
+## Clarifications
+
+### Session 2026-12-28
+
+- Q: Como o morador autentica e chega à captura facial? → A: Pela sessão do portal, que emite um
+  ticket de curta duração e abre o canal de captura ao vivo (Fluxo A, conexão validada). Não usa
+  credencial de API.
+- Q: Que credencial os casos multi-tenant e de IDOR usam? → A: Credencial de cliente de API por conta
+  A/B e por marca (Fluxo B). Bloqueado: o login da conta A NICBrain responde 401.
+- Q: Onde a prova de vida deve ser auditada? → A: Na captura pela câmera do portal, na troca da foto do
+  perfil do morador.
+- Q: Qual é o registro oficial do modelo ONNX? → A: Ainda não existe. Sem nome, versão e hash oficiais,
+  FR-008 continua bloqueando as suítes de FR-001 e FR-002.
+- Q: Os casos destrutivos de limite já podem rodar? → A: Não. Continuam travados até autorização
+  explícita (`--allow-destructive`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Atores:
 
 - **Auditor de QA**: executa os casos, coleta evidência e emite veredito.
-- **Usuário final**: pessoa que realiza a captura facial no Face Gate.
+- **Usuário final (morador)**: pessoa que entra no portal e realiza a captura facial no Face Gate
+  (Fluxo A). Sua sessão não vale como credencial de API.
+- **Cliente de API**: sistema de um tenant que chama o Face Gate com credencial própria (Fluxo B). A
+  credencial identifica o cliente, não uma pessoa.
 - **Atacante simulado**: papel assumido pelo auditor ao executar ataques de apresentação,
   abuso de limite e manipulação de requisições.
 - **Cliente legado NICBrain** e **cliente NIC One**: tenants cujas experiências devem
@@ -221,6 +240,7 @@ imprevisível (Princípio VI); transversal às demais histórias.
 - Requisição com tipo de conteúdo declarado diferente do real (ex.: imagem declarada como texto).
 - Controle positivo com óculos de grau transparentes e variações normais de iluminação interna,
   que devem ser aceitos (evita falso positivo de obstrução).
+- Ticket de captura reutilizado ou usado depois de expirar: a abertura do canal deve ser recusada.
 
 ## Requirements *(mandatory)*
 
@@ -229,7 +249,8 @@ imprevisível (Princípio VI); transversal às demais histórias.
 - **FR-001 (Anti-Spoofing / Liveness)**: O Face Gate MUST rejeitar vídeos de avatar/deepfake,
   fotos exibidas em tela (replay), fotos impressas, imagens sintéticas e rostos sem prova de vida.
   Em qualquer rejeição, MUST NOT gravar foto, emitir recibo válido, liberar credencial ou acesso.
-  Ref.: Princípio II. Severidade de falha: Crítica.
+  A evidência de prova de vida MUST vir da captura ao vivo; o envio de um arquivo estático, sozinho, não
+  a comprova. Ref.: Princípio II. Severidade de falha: Crítica.
 - **FR-001a (Controle positivo)**: O Face Gate MUST aceitar a captura real e válida de pessoa viva
   em condições adequadas, emitindo recibo válido e gravando a foto uma única vez.
 - **FR-002 (Qualidade de imagem e fundo)**: O Face Gate MUST rejeitar fotos borradas, em baixa
@@ -303,6 +324,11 @@ imprevisível (Princípio VI); transversal às demais histórias.
 
 ## Assumptions
 
+- Situação em 2026-12-28 (detalhes em research.md, R10): só a conexão do Fluxo A foi validada. Nenhum
+  requisito de FR-001 a FR-006 tem veredito `pass`, e caso bloqueado é `not_executed`, nunca aprovado.
+- FR-003a permanece obrigatório, mas o contrato publicado da API (0.4.0) não expõe recibo, gravação nem
+  consulta de foto por usuário. A verificação depende de o time da API indicar onde isso ocorre.
+- O ambiente auditado ainda precisa ser confirmado como homologação antes de qualquer caso destrutivo.
 - A auditoria é executada em ambiente de homologação equivalente à produção (mesma topologia de
   proxy e ao menos duas réplicas); execução em produção só com autorização formal e sem ataques de volume.
 - O valor de N (limite de tentativas), a janela de bloqueio e a validade do recibo são lidos da

@@ -177,16 +177,24 @@ Cada item segue o formato: Decisão / Racional / Alternativas consideradas.
 | Situação | Validado: ticket `200` e handshake WebSocket | **Bloqueado** |
 
 - **Fluxo A**: a emissão do ticket exige `Origin` e `Referer` do portal
-  (`https://devportal.nicbrain.com.br`) e `User-Agent`; sem eles, o WAF responde 403. O smoke lê o
+  (`https://devportal.nicbrain.com.br`) e `User-Agent`; sem eles, o WAF responde 403. O teste lê o
   JWT da variável `JWT` e prova só a conexão: não cobre liveness nem anti-spoofing (US1). A
   captura na UI fica em `VC` → `Meus Dados` → `Minha Unidade` (aba `Eu`) → lápis no avatar →
   `Galeria` ou `Câmera`.
-- **Fluxo B**: faltam as credenciais `AUDIT_{NICBRAIN,NICONE}_{A,B}_CLIENT_ID` e `_CLIENT_SECRET`.
+- **Casos do Fluxo A**: US4-08 (emissão e abertura) e EC-13 (ticket reutilizado e expirado), em FR-005a. A
+  validação acima foi feita com o smoke original; os casos novos ainda não rodaram no ambiente real.
+- **Fluxo B**: o login de `nicbrain/a` em `/v1/auth/token` responde 401. Afeta os 18 testes de
+  `test_receipt.py` e 4 de `test_media_suite.py`, todos `not_executed`. Faltam credenciais válidas em
+  `AUDIT_{NICBRAIN,NICONE}_{A,B}_CLIENT_ID` e `_CLIENT_SECRET`.
   Só elas não liberam o IDOR (US2-07): o `openapi.json` 0.4.0 não tem recibo, `photo_save` nem
   `photo_get`, e a chave de API não identifica usuário (`accounts[].user_id`). Até lá, US2-04..07 e
   EC-06 ficam `not_executed`, nunca aprovados.
 - **Modelo ONNX**: `model_registry` está vazio (`[]`), sem hash nem artefato oficial. O
-  `model-check` não passa e `run-media` não prossegue (FR-008, R7).
+  `model-check` não passa e `run-media` não prossegue (FR-008, R7); `test_pad_rejection_rate` (US1-06)
+  fica `not_executed`.
+- **Limite de tentativas**: os 8 testes de `test_attempt_limit.py` estão `not_executed` pela trava
+  `--allow-destructive`, que permanece. N, janela e bloqueio na config são valores do modelo, e o
+  contrato não documenta resposta 429.
 - **Evidência**: `evidence/2026-12-28_12-18/run_summary.yaml` (`tests/unit`: 27 passed; smoke: 1
   passed). Está fora do layout de R8 e não conta para o Gate de Evidência.
 - **Para desbloquear**: (1) credenciais A/B das duas marcas; (2) definição do time da API sobre

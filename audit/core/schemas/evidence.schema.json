@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence.schema.json",
+  "title": "EvidenceRecord (meta.json)",
+  "type": "object",
+  "required": [
+    "case_id", "run_id", "timestamp", "environment", "build", "replica",
+    "client_public_ip", "requests", "expected", "actual", "verdict", "auditor"
+  ],
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^(US[0-9]+-[0-9]{2}|EC-[0-9]{2})$" },
+    "run_id": { "type": "string", "minLength": 8 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "environment": { "type": "string" },
+    "build": { "type": "string", "minLength": 1 },
+    "brand": { "enum": ["nicone", "nicbrain"] },
+    "replica": { "type": "string" },
+    "client_public_ip": { "type": "string" },
+    "requirements": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^FR-00[1-8]a?$" }
+    },
+    "requests": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/exchange" }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sha256"],
+        "properties": {
+          "id": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["name", "version", "sha256"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "side_effects_checked": { "type": "array", "items": { "type": "string" } },
+    "observations": { "type": "string" },
+    "attachments": { "type": "array", "items": { "type": "string" } },
+    "expected": { "type": "string", "minLength": 1 },
+    "actual": { "type": "string", "minLength": 1 },
+    "verdict": { "enum": ["pass", "fail", "not_applicable", "not_executed"] },
+    "auditor": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "case_id": { "pattern": "^US(1|5)-" } } },
+      "then": { "required": ["media", "model"] }
+    }
+  ],
+  "$defs": {
+    "exchange": {
+      "type": "object",
+      "required": ["method", "url", "status", "response_headers", "response_body"],
+      "properties": {
+        "method": { "type": "string" },
+        "url": { "type": "string" },
+        "request_headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "request_body": {},
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "response_headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "response_body": {},
+        "elapsed_ms": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

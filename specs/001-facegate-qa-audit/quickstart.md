@@ -10,7 +10,9 @@ Guia de validação ponta a ponta. Os detalhes de formato estão em [contracts/]
 - ≥2 contas de teste por tenant, em um tenant NIC One e um NICBrain.
 - `config/homolog.yaml` preenchido a partir de `config/homolog.example.yaml`, válido contra
   [environment-config.schema.json](./contracts/environment-config.schema.json).
-- Segredos das contas em variáveis de ambiente, com os nomes referenciados na config.
+- Segredos das contas em variáveis de ambiente, com os nomes referenciados na config (Fluxo B:
+  `AUDIT_<MARCA>_<A|B>_CLIENT_ID` e `_CLIENT_SECRET`). Um usuário do portal não serve aqui.
+- Para o smoke do Fluxo A, o JWT da sessão do portal na variável `JWT`, removida após o uso.
 - `media/manifest.yaml` válido contra
   [media-manifest.schema.json](./contracts/media-manifest.schema.json) e acesso ao
   armazenamento restrito das mídias.
@@ -29,11 +31,27 @@ python -m audit.core.config --validate config/homolog.yaml
 Resultado esperado: `config OK`. O comando mostra N, a janela, o TTL do recibo, as réplicas
 conhecidas e o IP público de saída detectado.
 
+## Verificação rápida — sem testes destrutivos
+
+```powershell
+pytest tests/unit --basetemp="$env:TEMP\facegate-pytest"
+pytest tests/api/test_stream_ticket_smoke.py --env homolog --basetemp="$env:TEMP\facegate-pytest"
+```
+
+Esperado: unitários todos aprovados e 3 passed no Fluxo A (US4-08 e EC-13; skipped sem `JWT`, com evidência
+`not_executed`). O EC-13 espera o ticket expirar, cerca de 1 min. O Fluxo A prova só a abertura do canal, não
+a prova de vida. O `--basetemp` contorna o `WinError 5` na pasta temporária padrão.
+
+> **Situação em 2026-12-28**: as Baterias 1 e 3 estão bloqueadas por credenciais do Fluxo B, contrato de
+> recibo e modelo ONNX. Ver [research.md](./research.md), R10.
+
 ## Bateria 1 — API, concorrência e segurança
 
 ```powershell
 pytest -m api --env homolog --allow-destructive
 ```
+
+Use `--allow-destructive` só depois de confirmar que o ambiente é homologação e com autorização (T072).
 
 | Cenário | Casos | Resultado esperado |
 |---|---|---|

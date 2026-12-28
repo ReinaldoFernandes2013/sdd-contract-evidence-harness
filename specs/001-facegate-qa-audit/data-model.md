@@ -69,6 +69,14 @@ efetivo é `not_executed`.
 | `issued_at`, `ttl` | TTL vindo da config |
 | `state` | `issued` → `consumed` \| `expired`; transição única e irreversível |
 
+## StreamTicket (Ticket de captura) — objeto observado
+
+| Atributo | Observação |
+|---|---|
+| `value_sha256` | Hash do ticket (o valor nunca é gravado em claro, nem na URL do WebSocket) |
+| `expires_in` | Segundos informados na emissão (observado: 60) |
+| `stream_url` | Endereço do canal, sem a query `ticket` |
+
 ## Attempt (Tentativa) — objeto observado
 
 `user`, `client_ip_real`, `timestamp`, `replica`, `outcome` (`processed` \| `rate_limited`).
