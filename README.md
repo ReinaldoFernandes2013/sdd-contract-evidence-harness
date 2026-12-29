@@ -1,11 +1,11 @@
-# Auditoria de QA Biométrica — Face Gate (Fail-Closed, SDD)
+﻿# Auditoria de QA Biométrica — Serviço de Validação Biométrica (Fail-Closed, SDD)
 
 ![Status](https://img.shields.io/badge/Status-Fail--Closed_Active-critical)
 ![Evidence Records](https://img.shields.io/badge/Evidence_Records-326-blue)
 ![Unit Tests](https://img.shields.io/badge/Unit_Tests-50_Passed-success)
 ![Spec](https://img.shields.io/badge/Spec-SDD_Frozen-informational)
 
-> Auditoria de QA e segurança do **Face Gate** e da transição **NICBrain → NIC One**, conduzida sob
+> Auditoria de QA e segurança do **Serviço de Validação Biométrica** e da transição **Plataforma Legada → Plataforma Alvo**, conduzida sob
 > metodologia **Spec-Driven Development (SDD)** com postura **fail-closed**. Este documento reporta
 > **apenas** o que está gravado em `evidence/` (excluídos `evidence/local_mock/**`) e no código do repositório.
 > Nenhuma métrica é simulada: o que não foi executado aparece como `not_executed` ou `N/A`.
@@ -14,7 +14,7 @@
 
 ## 1. Hipótese / Objetivo & Princípio Fail-Closed
 
-**Objetivo.** Verificar, por evidência reproduzível, se o Face Gate cumpre seus requisitos de segurança
+**Objetivo.** Verificar, por evidência reproduzível, se o Serviço de Validação Biométrica cumpre seus requisitos de segurança
 biométrica e de contrato de API no ambiente `homolog`, sem afrouxar o gate com base em texto/tabela
 fornecidos pela equipe — **a evidência válida é a execução real e o artefato verificável**.
 
@@ -26,7 +26,7 @@ fornecidos pela equipe — **a evidência válida é a execução real e o artef
 - Vereditos conclusivos são `pass` / `fail` / `not_applicable`; tudo que não executou é `not_executed`
   (NotVerifiable / ConfigError incluídos), com motivo registrado.
 
-**Papel do SDD.** A especificação (`specs/001-facegate-qa-audit/`) é **congelada**: requisitos (FR-###),
+**Papel do SDD.** A especificação (`specs/001-sdd-biometric-audit/`) é **congelada**: requisitos (FR-###),
 histórias (US#) e tarefas (T###) governam a suíte. O relatório é derivado do contrato, não o inverso.
 
 ---
@@ -89,12 +89,12 @@ xychart-beta
 | Sigla     | Motivo exato                                                      | Qtd. |
 | --------- | ----------------------------------------------------------------- | ---: |
 | `Cred`  | Sem credenciais QA (`*_CLIENT_ID`/`*_CLIENT_SECRET` ausentes) |  166 |
-| `401`   | Login `nicbrain/a` falhou HTTP 401                              |   58 |
+| `401`   | Login `Plataforma A/a` falhou HTTP 401                              |   58 |
 | `Destr` | Exige `--allow-destructive` (baterias de limite)                |   24 |
 | `Rec`   | Sem fonte de recibo válido (`receipt_source`)                  |   22 |
 | `Mod`   | `model-check` não executado para o build                       |    9 |
-| `429`   | Login `nicbrain/a` falhou HTTP 429                              |    9 |
-| `403`   | Login `nicbrain/a` falhou HTTP 403                              |    9 |
+| `429`   | Login `Plataforma A/a` falhou HTTP 429                              |    9 |
+| `403`   | Login `Plataforma A/a` falhou HTTP 403                              |    9 |
 | `Strm`  | Stream inconclusivo (ticket forjado também abre o canal)         |    6 |
 | `PGet`  | `photo_get` não configurado (não prova `no_photo_saved`)    |    6 |
 | `IDs`   | IDs de usuário A/B ausentes ou iguais                            |    4 |

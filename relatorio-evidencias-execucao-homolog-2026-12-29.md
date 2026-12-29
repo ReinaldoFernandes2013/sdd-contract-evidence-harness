@@ -1,4 +1,4 @@
-# Relatório Técnico — Evidências de Execução Real (Face Gate · homolog)
+﻿# Relatório Técnico — Evidências de Execução Real (Serviço de Validação Biométrica · homolog)
 
 - **Compilado em:** 2026-12-29
 - **Fonte:** exclusivamente os registros gravados em `evidence/` (layout Princípio I: `meta.json` por execução).
@@ -112,12 +112,12 @@ Dos 315 registros `not_executed`, os motivos agrupados:
 | Motivo | Registros |
 |---|---:|
 | Sem credenciais QA (`*_CLIENT_ID`/`*_CLIENT_SECRET` não definidas) | 166 |
-| Login `nicbrain/a` falhou **HTTP 401** | 58 |
+| Login `Plataforma A/a` falhou **HTTP 401** | 58 |
 | Exige `--allow-destructive` (baterias de limite) | 24 |
 | Sem fonte de recibo válido (`receipt_source.media_id`/`pool_env`) | 22 |
 | `model-check` não executado para o build (pré-requisito biométrico) | 9 |
-| Login `nicbrain/a` falhou **HTTP 429** | 9 |
-| Login `nicbrain/a` falhou **HTTP 403** | 9 |
+| Login `Plataforma A/a` falhou **HTTP 429** | 9 |
+| Login `Plataforma A/a` falhou **HTTP 403** | 9 |
 | **Stream inconclusivo**: ticket forjado **também** abre o canal (handshake não prova validação do ticket) | 6 |
 | `photo_get` não configurado → impossível provar `no_photo_saved` | 6 |
 | IDs de usuário A/B ausentes ou iguais (`accounts[].user_id`) | 4 |
